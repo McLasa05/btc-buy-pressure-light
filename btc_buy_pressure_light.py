@@ -1,5 +1,7 @@
-# { "Depends": "py-genlayer:1jb45aa8ynh2a9c9xn3b7qqh8sm5q93hwfp7jqmwsfhh8jpz09h6" }
-from genlayer import *
+# v0.4.0
+# { "Depends": "py-genlayer:kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0" }
+import genlayer as gl
+from genlayer.types import *
 import json
 
 
@@ -11,7 +13,7 @@ import json
 #   - percentage >= green_level -> "green"  (strong buying / mucha compra)
 #   - percentage <= red_level   -> "red"    (strong selling / mucha venta)
 #   - in between                -> "amber"  (balanced / equilibrio)
-class BtcBuyPressureLight(gl.Contract):
+class BtcBuyPressureLight(gl.contract.Contract):
     # --- Storage / Memoria ---
     owner: Address       # who deployed the contract / quien lo publico
     green_level: u256    # green from this % / verde desde este %
@@ -22,9 +24,9 @@ class BtcBuyPressureLight(gl.Contract):
     # --- Constructor / Nacimiento: runs once on deploy ---
     def __init__(self, green_level: int, red_level: int):
         if green_level > 100:
-            raise Exception("green_level cannot exceed 100")
+            raise gl.vm.UserError("green_level cannot exceed 100")
         if red_level >= green_level:
-            raise Exception("red_level must be lower than green_level")
+            raise gl.vm.UserError("red_level must be lower than green_level")
         self.owner = gl.message.sender_address
         self.green_level = u256(green_level)
         self.red_level = u256(red_level)
@@ -35,11 +37,11 @@ class BtcBuyPressureLight(gl.Contract):
     @gl.public.write
     def set_levels(self, green_level: int, red_level: int):
         if gl.message.sender_address != self.owner:
-            raise Exception("Only the owner can change the levels")
+            raise gl.vm.UserError("Only the owner can change the levels")
         if green_level > 100:
-            raise Exception("green_level cannot exceed 100")
+            raise gl.vm.UserError("green_level cannot exceed 100")
         if red_level >= green_level:
-            raise Exception("red_level must be lower than green_level")
+            raise gl.vm.UserError("red_level must be lower than green_level")
         self.green_level = u256(green_level)
         self.red_level = u256(red_level)
 
